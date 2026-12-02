@@ -9,7 +9,8 @@ public final class GuiHolder implements InventoryHolder {
 
     public enum Kind {
         MAIN,
-        MISSIONS
+        MISSIONS,
+        DAILY
     }
 
     private final Kind kind;

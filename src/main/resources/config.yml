@@ -96,6 +96,45 @@ gui:
         - "<!italic><gray>Выполните предыдущую миссию,</gray>"
         - "<!italic><gray>чтобы увидеть задание.</gray>"
 
+  daily:
+    title: "<!italic><b><gradient:#1869E7:#0F6CD4>Ежедневные Награды</gradient></b>"
+    size: 27
+    # Вокруг семи наград — только светло-серые панели.
+    filler:
+      enabled: true
+      material: LIGHT_GRAY_STAINED_GLASS_PANE
+      name: " "
+    # Обычная вагонетка: день ещё не доступен.
+    minecart:
+      material: MINECART
+      name: "<!italic><#2DD4BF><bold>{icon_name}</bold>"
+      lore:
+        - "<!italic><gray>Обычная: <white>{normal}</white></gray>"
+        - "<!italic><gray>{premium_label}: <white>{premium}</white></gray>"
+        - ""
+        - "<!italic>{status}"
+    # Грузовая вагонетка: награду можно забрать.
+    ready-minecart:
+      material: CHEST_MINECART
+      name: "<!italic><#FCD34D><bold>▸ ЗАБРАТЬ НАГРАДУ</bold>"
+      lore:
+        - "<!italic><gray><#2DD4BF>{icon_name}</#2DD4BF> <#2DD4BF>●</#2DD4BF> награда готова</gray>"
+        - "<!italic><gray>Обычная: <white>{normal}</white></gray>"
+        - "<!italic><gray>{premium_label}: <white>{premium}</white></gray>"
+        - ""
+        - "<!italic><#2DD4BF><bold>▸ ЛКМ — забрать награду</bold></#2DD4BF>"
+        - "<!italic><#94A3B8>Или напишите <white>/daily</white></#94A3B8>"
+    # Уже полученная награда.
+    claimed-minecart:
+      material: CHEST_MINECART
+      name: "<!italic><#6EE7B7><bold>✓ {icon_name}</bold>"
+      lore:
+        - "<!italic><#94A3B8>Обычная: {normal}</#94A3B8>"
+        - "<!italic><gray>{premium_label}: <white>{premium}</white></gray>"
+        - ""
+        - "<!italic><#6EE7B7>Награда уже вручена</#6EE7B7>"
+        - "<!italic><#94A3B8>Следующая — завтра</#94A3B8>"
+
 rewards:
   shards-per-mission: 1
   all-complete-bonus: 2
@@ -138,3 +177,103 @@ sounds:
   success: ENTITY_PLAYER_LEVELUP
   fail: BLOCK_NOTE_BLOCK_BASS
   exchange: BLOCK_AMETHYST_BLOCK_CHIME
+
+# Ежедневные награды /daily.
+# Сутки считаются по timezone выше (полночь), награда — за 60 минут онлайна.
+daily:
+  required-minutes: 60
+  # Команды от имени консоли. Плейсхолдер {player} заменяется на ник.
+  commands:
+    coins: "eco give {player} 5000"      # VaultUnlocked + EssentialsX
+    rubies: "points give {player} 10"    # PlayerPoints
+    title: ""                            # пока заглушка, позже выдача пермишена
+  # Реальные caseId из CoolContainers.
+  cases:
+    currency: CURRENCY
+    ruby: RUBY
+    treasure-small: TREASURE_SMALL
+    treasure-medium: TREASURE_MEDIUM
+  # 7 дней: за один день выдаётся обычная награда и (при наличии
+  # cloudrewards.daily.premium) дополнительно premium.
+  rewards:
+    - day: 1
+      icon-name: "День I"
+      normal:
+        kind: ITEM
+        material: COOKED_BEEF
+        amount: 16
+        label: "16 стейков"
+      premium:
+        kind: ITEM
+        material: GOLDEN_CARROT
+        amount: 16
+        label: "16 золотой моркови"
+    - day: 2
+      icon-name: "День II"
+      normal:
+        kind: ITEM
+        material: DIAMOND
+        amount: 16
+        label: "16 алмазов"
+      premium:
+        kind: ITEM
+        material: NETHERITE_INGOT
+        amount: 2
+        label: "2 незеритовых слитка"
+    - day: 3
+      icon-name: "День III"
+      normal:
+        kind: MONEY
+        command: coins
+        label: "<#FC6F00>5000⛃"
+      premium:
+        kind: CASE
+        case: CURRENCY
+        label: "Валютный кейс"
+    - day: 4
+      icon-name: "День IV"
+      normal:
+        kind: ITEM
+        material: GOLDEN_APPLE
+        amount: 12
+        label: "12 золотых яблок"
+      premium:
+        kind: ITEM
+        material: ENCHANTED_GOLDEN_APPLE
+        amount: 1
+        label: "Зачарованное золотое яблоко"
+    - day: 5
+      icon-name: "День V"
+      normal:
+        kind: TITLE
+        command: title
+        label: "Титул (скоро)"
+      premium:
+        kind: ITEM
+        material: NETHERITE_PICKAXE
+        amount: 1
+        label: "Незеритовая кирка: Эффективность 5, Удача 3, Починка"
+        enchantments:
+          - "efficiency:5"
+          - "fortune:3"
+          - "mending:1"
+    - day: 6
+      icon-name: "День VI"
+      normal:
+        kind: CASE
+        case: TREASURE_SMALL
+        label: "Малый Сундук Сокровищницы"
+      premium:
+        kind: CASE
+        case: TREASURE_MEDIUM
+        label: "Средний Сундук Сокровищницы"
+    - day: 7
+      icon-name: "День VII"
+      normal:
+        kind: POINTS
+        command: rubies
+        label: "<#EE1D70>10₪"
+      premium:
+        kind: CASE
+        case: RUBY
+        label: "Рубиновый кейс"

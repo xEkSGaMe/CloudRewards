@@ -23,3 +23,14 @@ admin-giveshard: "{prefix}<green>Выдано <white>{amount}</white> шард(�
 admin-setprogress: "{prefix}<green>Прогресс <white>{player}</white> по миссии <white>{mission}</white> установлен на <white>{value}</white>.</green>"
 admin-player-not-found: "{prefix}<red>Игрок не найден.</red>"
 admin-mission-not-found: "{prefix}<red>Миссия не найдена в текущей ротации.</red>"
+
+# Ежедневные награды /daily — единая RGB-стилистика с меню.
+daily-reminder: "{prefix}<#FCD34D><bold>Награда за сегодня доступна!</bold> <white>Заберите: <#2DD4BF><bold>/daily</bold></#2DD4BF></white>"
+daily-not-ready: "{prefix}<gray>До награды осталось <#2DD4BF><bold>{minutes}</bold></#2DD4BF> мин. <white>Наиграйте {required} мин в текущие сутки.</white></gray>"
+daily-already-claimed: "{prefix}<#FCD34D>Награда за сегодня уже получена."
+daily-all-claimed: "{prefix}<#2DD4BF><bold>Все 7 ежедневных наград получены!</bold>"
+daily-claimed: "{prefix}Награда <#2DD4BF><bold>{icon_name}</bold></#2DD4BF>: <white>{reward}{premium}</white>"
+daily-title-stub: "{prefix}<#94A3B8>Титул пока выдаётся вручную — награда учтена.</#94A3B8>"
+daily-command-unavailable: "{prefix}<red>Команда для награды <white>{kind}</white> не настроена.</red>"
+daily-case-unavailable: "{prefix}<red>CoolContainers недоступен — ключ <white>{case}</white> не выдан.</red>"
+daily-case-failed: "{prefix}<red>Не удалось выдать ключ <white>{case}</white> через CoolContainers. Сообщите администрации.</red>"

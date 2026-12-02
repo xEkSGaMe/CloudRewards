@@ -7,6 +7,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
 import ru.cloudwars.cloudrewards.config.ConfigManager;
+import ru.cloudwars.cloudrewards.config.DailyConfig;
 import ru.cloudwars.cloudrewards.config.MessageService;
 import ru.cloudwars.cloudrewards.config.MissionConfig;
 import ru.cloudwars.cloudrewards.mission.MissionDefinition;
@@ -22,17 +23,19 @@ public final class CloudRewardsCommand implements CommandExecutor, TabCompleter 
 
     private final ConfigManager config;
     private final MissionConfig missionConfig;
+    private final DailyConfig dailyConfig;
     private final MessageService messages;
     private final MissionService missions;
     private final RotationService rotation;
     private final ProgressService progress;
     private final ShardService shards;
 
-    public CloudRewardsCommand(ConfigManager config, MissionConfig missionConfig, MessageService messages,
-                               MissionService missions, RotationService rotation,
+    public CloudRewardsCommand(ConfigManager config, MissionConfig missionConfig, DailyConfig dailyConfig,
+                               MessageService messages, MissionService missions, RotationService rotation,
                                ProgressService progress, ShardService shards) {
         this.config = config;
         this.missionConfig = missionConfig;
+        this.dailyConfig = dailyConfig;
         this.messages = messages;
         this.missions = missions;
         this.rotation = rotation;
@@ -51,6 +54,7 @@ public final class CloudRewardsCommand implements CommandExecutor, TabCompleter 
                 if (!check(sender, "cloudrewards.admin.reload")) return true;
                 config.reload();
                 missionConfig.load();
+                dailyConfig.load();
                 shards.load();
                 rotation.ensureDifficultyLayout();
                 rotation.recalculateNextReset();

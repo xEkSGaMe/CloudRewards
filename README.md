@@ -36,7 +36,7 @@ CoolContainers API должен быть установлен в локальн�
 ## Установка на сервер
 
 1. Положите `CloudRewards-1.0.0.jar` в `plugins/`.
-2. Выдайте право: `lp user <ник> permission set cloudrewards.command.missions true`.
+2. Выдайте право: `lp user <ник> permission set cloudrewards.command.missions true`. Для `/daily`: `lp group default permission set cloudrewards.command.daily true`; для дополнительных premium-наград: `lp group premium permission set cloudrewards.daily.premium true`.
 3. При первом запуске создадутся `config.yml`, `messages.yml`, `missions.yml`, `cloudrewards.db`.
 4. Проверьте `exchange.cases` в `config.yml` — указаны реальные ID кейсов CoolContainers:
    `TREASURE_SMALL` / `TREASURE_MEDIUM` / `TREASURE_LARGE` (из `plugins/CoolContainers/cases/`).
@@ -48,10 +48,19 @@ CoolContainers API должен быть установлен в локальн�
 | Команда | Право | Назначение |
 |---|---|---|
 | `/missions` | `cloudrewards.command.missions` | Главное меню |
+| `/daily` | `cloudrewards.command.daily` (default: op) | Меню ежедневных наград (7 дней, 1 час игры в сутки) |
 | `/cloudrewards reload` | `cloudrewards.admin.reload` | Перезагрузка конфигов и таймера ресета |
 | `/cloudrewards reset` | `cloudrewards.admin.reset` | Принудительная новая ротация |
 | `/cloudrewards giveshard <player> [amount]` | `cloudrewards.admin.giveshard` | Выдача PDC-шардов |
 | `/cloudrewards setprogress <player> <id\|slot> <value>` | `cloudrewards.admin.setprogress` | Установка прогресса |
+
+## Ежедневные награды `/daily`
+
+- Доступ: `cloudrewards.command.daily` (по умолчанию только у OP). Дополнительная premium-награда выдаётся при наличии `cloudrewards.daily.premium` — выдайте её нужным группам LuckPerms.
+- Награда становится доступной после 60 минут онлайна в текущие сутки (полночь в `timezone` из `config.yml`). Остаток минут показывается в обычной вагонетке и в сообщении при входе/достижении порога.
+- За один календарный день можно получить только одну награду. Номер дня растёт по числу полученных наград (1 → 7); после 7-го выдачи прекращаются.
+- Слоты 10–16 — семь дней; доступный день превращается в грузовую вагонетку (`CHEST_MINECART`). Остальные слоты — светло-серые стеклянные панели.
+- Награды настраиваются в `daily.rewards` (`ITEM`, `CASE`, `MONEY`, `POINTS`, `TITLE`). Команды выдачи: `daily.commands` (`eco give`, `points give`); ключи кейсов — `daily.cases` (`CURRENCY`, `RUBY`, `TREASURE_SMALL`, `TREASURE_MEDIUM`). Титул пока заглушка — не забудьте указать `daily.commands.title`.
 
 ## Особенности реализации
 

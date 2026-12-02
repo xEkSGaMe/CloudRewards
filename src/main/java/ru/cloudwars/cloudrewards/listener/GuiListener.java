@@ -11,6 +11,7 @@ import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import ru.cloudwars.cloudrewards.config.ConfigManager;
 import ru.cloudwars.cloudrewards.config.MessageService;
+import ru.cloudwars.cloudrewards.daily.DailyService;
 import ru.cloudwars.cloudrewards.gui.GuiHolder;
 import ru.cloudwars.cloudrewards.gui.MenuService;
 import ru.cloudwars.cloudrewards.mission.MissionService;
@@ -27,15 +28,18 @@ public final class GuiListener implements Listener {
     private final MissionService missions;
     private final RewardService rewards;
     private final ExchangeService exchange;
+    private final DailyService daily;
 
     public GuiListener(ConfigManager config, MessageService messages, MenuService menus,
-                       MissionService missions, RewardService rewards, ExchangeService exchange) {
+                       MissionService missions, RewardService rewards, ExchangeService exchange,
+                       DailyService daily) {
         this.config = config;
         this.messages = messages;
         this.menus = menus;
         this.missions = missions;
         this.rewards = rewards;
         this.exchange = exchange;
+        this.daily = daily;
     }
 
     @EventHandler
@@ -57,6 +61,12 @@ public final class GuiListener implements Listener {
             } else if (slot == section.getInt("items.exchange.slot", -1)) {
                 exchange.exchange(player);
             }
+            return;
+        }
+
+        if (holder.kind() == GuiHolder.Kind.DAILY) {
+            // Слоты 10–16 — семь дней наград; клик по любому из них пытается забрать текущую.
+            if (slot >= 10 && slot <= 16) daily.claim(player);
             return;
         }
 

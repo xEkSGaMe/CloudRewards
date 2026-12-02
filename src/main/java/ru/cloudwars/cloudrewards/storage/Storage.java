@@ -16,9 +16,17 @@ public interface Storage extends AutoCloseable {
 
     void saveBonus(UUID uuid, String rotationDate, boolean claimed, boolean pending);
 
+    DailyState loadDaily(UUID uuid);
+
+    void saveDaily(DailyState state);
+
     @Override
     void close();
 
     record BonusState(boolean claimed, boolean pending) {
+    }
+
+    /** Одно состояние игрока для ежедневных наград: сутки, наигранные секунды и число полученных наград. */
+    record DailyState(UUID uuid, String day, int seconds, int claimed, String lastClaimedDay) {
     }
 }

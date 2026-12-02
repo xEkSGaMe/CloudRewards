@@ -10,6 +10,10 @@ commands:
     description: Открыть меню миссий
     usage: /missions
     permission: cloudrewards.command.missions
+  daily:
+    description: Открыть меню ежедневных наград
+    usage: /daily
+    permission: cloudrewards.command.daily
   cloudrewards:
     description: Администрирование CloudRewards
     usage: /cloudrewards <reload|reset|giveshard|setprogress>
@@ -18,6 +22,12 @@ commands:
 permissions:
   cloudrewards.command.missions:
     description: Доступ к /missions
+    default: false
+  cloudrewards.command.daily:
+    description: Доступ к /daily и ежедневным наградам
+    default: op
+  cloudrewards.daily.premium:
+    description: Дополнительные premium-награды в /daily
     default: false
   cloudrewards.admin:
     description: Админ-доступ к CloudRewards

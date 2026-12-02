@@ -61,6 +61,14 @@ public final class SqliteStorage implements Storage {
                       bonus_pending INTEGER NOT NULL DEFAULT 0,
                       PRIMARY KEY (uuid, rotation_date)
                     )""");
+            statement.execute("""
+                    CREATE TABLE IF NOT EXISTS daily_player (
+                      uuid TEXT NOT NULL PRIMARY KEY,
+                      day TEXT NOT NULL,
+                      seconds INTEGER NOT NULL DEFAULT 0,
+                      claimed INTEGER NOT NULL DEFAULT 0,
+                      last_claimed_day TEXT NOT NULL DEFAULT ''
+                    )""");
         }
     }
 
@@ -187,6 +195,43 @@ public final class SqliteStorage implements Storage {
             ps.executeUpdate();
         } catch (SQLException ex) {
             throw new IllegalStateException("Не удалось сохранить бонус", ex);
+        }
+    }
+
+    @Override
+    public synchronized DailyState loadDaily(UUID uuid) {
+        try (PreparedStatement ps = connection.prepareStatement("""
+                SELECT day, seconds, claimed, last_claimed_day FROM daily_player WHERE uuid = ?""")) {
+            ps.setString(1, uuid.toString());
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) return null;
+                return new DailyState(uuid, rs.getString("day"), rs.getInt("seconds"),
+                        rs.getInt("claimed"), rs.getString("last_claimed_day"));
+            }
+        } catch (SQLException ex) {
+            throw new IllegalStateException("Не удалось загрузить ежедневный прогресс", ex);
+        }
+    }
+
+    @Override
+    public synchronized void saveDaily(DailyState state) {
+        String sql = """
+                INSERT INTO daily_player (uuid, day, seconds, claimed, last_claimed_day)
+                VALUES (?, ?, ?, ?, ?)
+                ON CONFLICT(uuid) DO UPDATE SET
+                  day = excluded.day,
+                  seconds = excluded.seconds,
+                  claimed = excluded.claimed,
+                  last_claimed_day = excluded.last_claimed_day""";
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, state.uuid().toString());
+            ps.setString(2, state.day());
+            ps.setInt(3, state.seconds());
+            ps.setInt(4, state.claimed());
+            ps.setString(5, state.lastClaimedDay() == null ? "" : state.lastClaimedDay());
+            ps.executeUpdate();
+        } catch (SQLException ex) {
+            throw new IllegalStateException("Не удалось сохранить ежедневный прогресс", ex);
         }
     }
 

@@ -8,6 +8,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
 import ru.cloudwars.cloudrewards.config.ConfigManager;
 import ru.cloudwars.cloudrewards.config.MessageService;
+import ru.cloudwars.cloudrewards.daily.DailyService;
 import ru.cloudwars.cloudrewards.mission.MissionService;
 import ru.cloudwars.cloudrewards.mission.RotationService;
 import ru.cloudwars.cloudrewards.reward.ShardService;
@@ -24,17 +25,20 @@ public final class MenuService {
     private final MissionService missions;
     private final RotationService rotation;
     private final ShardService shards;
+    private final DailyService daily;
     private final Map<UUID, GuiHolder> open = new HashMap<>();
     private final BukkitTask tickTask;
     private Object lastRotation;
 
     public MenuService(JavaPlugin plugin, ConfigManager config, MessageService messages,
-                       MissionService missions, RotationService rotation, ShardService shards) {
+                       MissionService missions, RotationService rotation, ShardService shards,
+                       DailyService daily) {
         this.config = config;
         this.messages = messages;
         this.missions = missions;
         this.rotation = rotation;
         this.shards = shards;
+        this.daily = daily;
         // Раз в секунду обновляем обратный отсчёт в открытом меню миссий.
         this.tickTask = plugin.getServer().getScheduler().runTaskTimer(plugin, this::tick, 20L, 20L);
     }
@@ -48,6 +52,13 @@ public final class MenuService {
 
     public void openMissions(Player player) {
         Inventory inventory = MissionsMenu.build(config, missions, rotation, player);
+        player.openInventory(inventory);
+        open.put(player.getUniqueId(), (GuiHolder) inventory.getHolder());
+        messages.sound(player, "open", Sound.BLOCK_CHEST_OPEN);
+    }
+
+    public void openDaily(Player player) {
+        Inventory inventory = DailyMenu.build(config, daily, player);
         player.openInventory(inventory);
         open.put(player.getUniqueId(), (GuiHolder) inventory.getHolder());
         messages.sound(player, "open", Sound.BLOCK_CHEST_OPEN);
@@ -69,9 +80,19 @@ public final class MenuService {
     public void refreshIfOpen(Player player) {
         GuiHolder holder = open.get(player.getUniqueId());
         if (holder == null) return;
-        Inventory fresh = holder.kind() == GuiHolder.Kind.MAIN
-                ? MainMenu.build(config, shards, player)
-                : MissionsMenu.build(config, missions, rotation, player);
+        Inventory fresh = switch (holder.kind()) {
+            case MAIN -> MainMenu.build(config, shards, player);
+            case MISSIONS -> MissionsMenu.build(config, missions, rotation, player);
+            case DAILY -> DailyMenu.build(config, daily, player);
+        };
+        holder.getInventory().setContents(fresh.getContents());
+    }
+
+    /** Обновление только открытого меню /daily (раз в секунду). */
+    public void refreshDailyIfOpen(Player player) {
+        GuiHolder holder = open.get(player.getUniqueId());
+        if (holder == null || holder.kind() != GuiHolder.Kind.DAILY) return;
+        Inventory fresh = DailyMenu.build(config, daily, player);
         holder.getInventory().setContents(fresh.getContents());
     }
 
